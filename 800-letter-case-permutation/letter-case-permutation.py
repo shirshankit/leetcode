@@ -1,21 +1,19 @@
 class Solution:
     def letterCasePermutation(self, s: str) -> list[str]:
-        res: list[str] = []
-        chars = list(s)
+        res = [""]
+        i, n = 0, len(s)
 
-        def dfs(i: int) -> None:
-            if i == len(chars):
-                res.append("".join(chars))
-                return
+        while i < n:
+            if s[i].isalpha():
+                c1, c2 = s[i], s[i].swapcase()
+                res = [p + c1 for p in res] + [p + c2 for p in res]
+                i += 1
+            else:
+                j = i
+                while j < n and not s[j].isalpha():
+                    j += 1
+                chunk = s[i:j]
+                res = [p + chunk for p in res]
+                i = j
 
-            # Branch 1: keep current character as-is
-            dfs(i + 1)
-
-            # Branch 2: if letter, flip case and backtrack
-            if chars[i].isalpha():
-                chars[i] = chars[i].swapcase()
-                dfs(i + 1)
-                chars[i] = chars[i].swapcase()
-
-        dfs(0)
         return res
