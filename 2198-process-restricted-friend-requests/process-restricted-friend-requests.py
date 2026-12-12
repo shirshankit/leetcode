@@ -2,36 +2,43 @@ class Solution:
     def friendRequests(
         self, n: int, restrictions: list[list[int]], requests: list[list[int]]
     ) -> list[bool]:
-        parent = list(range(n))
-        rank = [0] * n
+        if not restrictions:
+            return [True] * len(requests)
 
-        def find(x: int) -> int:
-            while parent[x] != x:
-                parent[x] = parent[parent[x]]
-                x = parent[x]
-            return x
+        parent = list(range(n))
+        size = [1] * n
+        members = [1 << i for i in range(n)]
+        banned = [0] * n
+
+        for x, y in restrictions:
+            banned[x] |= members[y]
+            banned[y] |= members[x]
 
         ans: list[bool] = []
+        append = ans.append
+
         for u, v in requests:
-            pu, pv = find(u), find(v)
-            if pu == pv:
-                ans.append(True)
+            while parent[u] != u:
+                parent[u] = parent[parent[u]]
+                u = parent[u]
+            while parent[v] != v:
+                parent[v] = parent[parent[v]]
+                v = parent[v]
+
+            if u == v:
+                append(True)
                 continue
 
-            ok = True
-            for x, y in restrictions:
-                px, py = find(x), find(y)
-                if (px == pu and py == pv) or (px == pv and py == pu):
-                    ok = False
-                    break
+            if members[u] & banned[v]:
+                append(False)
+                continue
 
-            if ok:
-                if rank[pu] < rank[pv]:
-                    pu, pv = pv, pu
-                parent[pv] = pu
-                if rank[pu] == rank[pv]:
-                    rank[pu] += 1
-
-            ans.append(ok)
+            if size[u] < size[v]:
+                u, v = v, u
+            parent[v] = u
+            size[u] += size[v]
+            members[u] |= members[v]
+            banned[u] |= banned[v]
+            append(True)
 
         return ans
