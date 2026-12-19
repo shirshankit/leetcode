@@ -1,6 +1,3 @@
-from itertools import accumulate, islice
-from operator import mul
-
 class Solution:
     def productExceptSelf(self, nums: list[int]) -> list[int]:
         n = len(nums)
