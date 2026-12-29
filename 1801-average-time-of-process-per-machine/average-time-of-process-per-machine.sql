@@ -1,0 +1,8 @@
+SELECT
+    machine_id,
+    ROUND(
+        2 * AVG(CASE WHEN activity_type = 'end' THEN timestamp ELSE -timestamp END),
+        3
+    ) AS processing_time
+FROM Activity
+GROUP BY machine_id;
